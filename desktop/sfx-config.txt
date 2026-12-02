@@ -1,0 +1,8 @@
+;!@Install@!UTF-8!
+Title="AUTO_CRATE DIGGER"
+BeginPrompt="Extract AUTO_CRATE DIGGER and start the application?"
+ExtractTitle="Extracting AUTO_CRATE DIGGER"
+InstallPath="%USERPROFILE%\\AUTO_CRATE_DIGGER_Portable"
+OverwriteMode="0"
+RunProgram="AUTO_CRATE_DIGGER\\AUTO_CRATE_DIGGER.exe"
+;!@InstallEnd@!

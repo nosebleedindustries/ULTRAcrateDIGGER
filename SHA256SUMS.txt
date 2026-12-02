@@ -1,0 +1,3 @@
+05c57628092cd3c6f96276b192a7e5120f42565eb19c8fb963b95e94538fa5c7  release/AUTO_CRATE_DIGGER_Play.exe
+1a0aa24cedd117201d5bfb23d10005405ff411738087468b9dae41a09cdf8c96  dist/public/models/beat_this.onnx
+d28353d14783c99266b589fa0e2584e94cb926bba463b7e888082cb4ad821e05  dist/public/models/btc.onnx

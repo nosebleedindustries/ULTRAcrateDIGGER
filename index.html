@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ff741c'/%3E%3Cg fill='none' stroke='%23080d0c' stroke-width='3'%3E%3Cpath d='M13 31h38l-4 22H17zM12 31h40M20 39v8M44 39v8'/%3E%3Cpath d='M19 29V12l10-3v17M30 29V9l11 3v17M41 29V14l8 2v13'/%3E%3C/g%3E%3C/svg%3E">
+<title>AUTO_CRATE DIGGER — discover, analyze, slice</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand" aria-label="AUTO_CRATE DIGGER">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M8 23h32l-3 18H11L8 23Z M7 23h34 M15 30v6 M33 30v6"/>
+          <path d="M13 21V8l8-2v14 M22 21V5l9 2v14 M31 21V10l6 2v9"/>
+          <path d="M15 12l4-1 M24 10l5 1 M33 14l3 1" opacity=".6"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">AUTO_CRATE</span>
+        <span class="brand-edition">DIGGER / 01</span>
+      </span>
+    </div>
+
+    <div class="metrics" id="metrics" hidden>
+      <div class="metric"><span class="m-label">BPM</span><span class="m-value" id="m-bpm">—</span></div>
+      <div class="metric"><span class="m-label">METER</span><span class="m-value" id="m-meter">—</span></div>
+      <div class="metric"><span class="m-label">PHASE</span><span class="m-value" id="m-phase">—</span></div>
+      <div class="metric"><span class="m-label">KEY</span><span class="m-value" id="m-key">—</span></div>
+      <div class="metric accent"><span class="m-label">CHORD 01</span><span class="m-value" id="m-first">—</span></div>
+    </div>
+
+    <button class="random-tool" id="btn-random" type="button" aria-label="Saltar a un compás aleatorio" title="Compás aleatorio" disabled>
+      <svg class="dice-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/>
+        <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+        <circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/>
+      </svg>
+      <span>RANDOM<br><small>BAR</small></span>
+    </button>
+
+    <div class="engine-badge" title="El análisis se ejecuta en tu navegador">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>LOCAL ENGINE</span>
+      <span class="engine-tech">WASM / 44.1 KHZ</span>
+    </div>
+  </header>
+
+  <main id="stage">
+    <aside class="side-rail left-rail" aria-label="Flujo de trabajo">
+      <div class="rail-heading"><span>WORKFLOW</span><span class="rail-code">L1</span></div>
+      <div class="workflow" aria-label="Progreso del corte">
+        <div class="workflow-step active" id="step-source">
+          <span class="step-index">01</span><span class="step-name">SOURCE</span><span class="step-state">OPEN</span>
+        </div>
+        <div class="workflow-step" id="step-analyze">
+          <span class="step-index">02</span><span class="step-name">ANALYZE</span><span class="step-state">WAIT</span>
+        </div>
+        <div class="workflow-step" id="step-slice">
+          <span class="step-index">03</span><span class="step-name">SLICE</span><span class="step-state">WAIT</span>
+        </div>
+      </div>
+
+      <section class="rail-section source-section">
+        <h2>SOURCE FILE</h2>
+        <p class="source-name" id="source-name">NO AUDIO LOADED</p>
+        <div class="source-status"><span class="source-led" id="source-led"></span><span id="source-status">READY FOR INPUT</span></div>
+        <button class="dig-launch" id="btn-dig" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11h18l-2 10H5L3 11ZM2 11h20M7 10V3l4-1v8M11 10V2l5 1v7M16 10V4l3 1v6" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>DIG DISCOGS<small>FIND SAMPLE MATERIAL</small></span>
+          <b aria-hidden="true">↗</b>
+        </button>
+      </section>
+
+      <div class="rail-schematic" aria-hidden="true">
+        <span style="--h:22%"></span><span style="--h:46%"></span><span style="--h:72%"></span><span style="--h:38%"></span><span style="--h:90%"></span><span style="--h:58%"></span><span style="--h:32%"></span><span style="--h:66%"></span><span style="--h:42%"></span><span style="--h:78%"></span><span style="--h:28%"></span><span style="--h:52%"></span>
+      </div>
+
+      <div class="rail-footer">
+        <span>ANALYSIS STAYS LOCAL</span>
+        <span>ONLINE DISCOVERY + TRANSFER</span>
+      </div>
+    </aside>
+
+    <section id="workspace" aria-label="Editor de audio">
+      <div id="dropzone" tabindex="0" role="button" aria-label="Cargar archivo de audio">
+        <div class="dz-inner">
+          <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-tr" aria-hidden="true"></span>
+          <span class="corner corner-bl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>
+          <div class="dz-kicker"><span>INPUT CHANNEL</span><span>A01</span></div>
+          <svg class="dz-icon" viewBox="0 0 240 92" fill="none" aria-hidden="true">
+            <path d="M1 46h20l7-18 9 36 10-58 10 78 10-62 9 42 9-28 9 19 10-9h23l8-12 9 24 10-40 10 57 10-45 9 28 9-17 10 8h26" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M1 46h238M28 7v78M120 7v78M212 7v78" stroke="currentColor" stroke-width="1" opacity=".18" stroke-dasharray="3 5"/>
+            <path d="M116 4h8v84h-8z" fill="currentColor" opacity=".12"/>
+          </svg>
+          <p class="dz-title">DROP AUDIO HERE</p>
+          <p class="dz-sub">Arrastra un archivo o pulsa para seleccionarlo</p>
+          <span class="dz-action">SELECT FILE <span aria-hidden="true">↗</span></span>
+          <p class="dz-formats">MP3&nbsp;&nbsp;/&nbsp;&nbsp;WAV&nbsp;&nbsp;/&nbsp;&nbsp;M4A&nbsp;&nbsp;/&nbsp;&nbsp;OGG&nbsp;&nbsp;/&nbsp;&nbsp;FLAC</p>
+          <p class="dz-file" id="dz-file" hidden></p>
+        </div>
+        <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg,.flac,.mp4" hidden>
+      </div>
+
+      <div id="progress" hidden>
+        <div class="progress-machine" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="prog-head"><span id="prog-stage">PREPARING…</span><span class="mono" id="prog-pct">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+        <p class="prog-note" id="prog-note">FIRST RUN LOADS THE MODELS (~90 MB)</p>
+      </div>
+
+      <section id="editor" hidden>
+        <div class="editor-head">
+          <div class="editor-title"><span class="section-index">A01</span><h1>WAVEFORM / LOOP EDITOR</h1></div>
+          <div class="editor-actions">
+            <span class="editor-file" id="editor-file">—</span>
+            <div class="zoom-tool" role="group" aria-label="Zoom de la forma de onda">
+              <svg class="zoom-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <button class="zoom-btn" id="btn-zoom-out" type="button" aria-label="Alejar forma de onda" title="Alejar">−</button>
+              <output class="zoom-readout" id="zoom-readout" aria-live="polite">1.0×</output>
+              <button class="zoom-btn" id="btn-zoom-in" type="button" aria-label="Acercar forma de onda" title="Acercar">+</button>
+              <button class="zoom-fit" id="btn-zoom-fit" type="button" title="Ajustar toda la canción">FIT</button>
+            </div>
+          </div>
+        </div>
+        <div class="strip-label"><span>CHORD TRACK</span><span>AUTO / BTC</span></div>
+        <div id="chord-strip" aria-label="Timeline de acordes"></div>
+        <div id="wave-wrap">
+          <canvas id="wave"></canvas>
+          <div id="playhead" hidden></div>
+        </div>
+        <div class="editor-foot">
+          <p class="hint"><span class="hint-arrow">↔</span> DRAG TO MOVE · PULL EDGES TO RESIZE</p>
+          <div class="pan-control" id="pan-control" hidden><label for="pan-slider">SCROLL</label><input type="range" id="pan-slider" min="0" max="1000" value="0" step="1"></div>
+          <span class="quantize-label">QUANTIZE: MUSICAL BARS</span>
+        </div>
+      </section>
+    </section>
+
+    <aside class="side-rail right-rail" aria-label="Ajustes del loop">
+      <div class="rail-heading"><span>LOOP CONTROL</span><span class="rail-code">R1</span></div>
+      <section class="loop-module">
+        <div class="loop-display">
+          <span class="loop-caption">LENGTH</span>
+          <div class="loop-number"><span id="bars-readout">08</span><small>BARS</small></div>
+          <svg class="loop-diagram" viewBox="0 0 180 70" fill="none" aria-hidden="true">
+            <path d="M14 51V19h152v32H14Z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M14 19l12-9h152l-12 9M178 10v32l-12 9M26 10h152" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M45 19v32M76 19v32M107 19v32M138 19v32" stroke="currentColor" opacity=".35" stroke-dasharray="2 3"/>
+            <circle cx="14" cy="19" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="slider-block">
+          <div class="slider-labels"><label for="bars-slider">BAR LENGTH</label><span>01 — 64</span></div>
+          <input type="range" id="bars-slider" min="1" max="64" value="8" step="1">
+          <div class="slider-ticks" aria-hidden="true"><span>1</span><span>2</span><span>4</span><span>8</span><span>16</span><span>32</span><span>64</span></div>
+        </div>
+      </section>
+
+      <section class="rail-section loop-specs">
+        <h2>SNAP RULES</h2>
+        <dl><div><dt>GRID</dt><dd>BAR</dd></div><div><dt>STEPS</dt><dd>1 · 2 · 4 · 8…</dd></div><div><dt>MODE</dt><dd>LOOP</dd></div></dl>
+      </section>
+
+      <div class="rail-footer right-note">
+        <span>DRAG THE ORANGE REGION</span>
+        <span>EXPORT AS 16-BIT WAV</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="transport" hidden>
+    <button id="btn-loop" class="t-btn primary" disabled>
+      <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M4 3v10l9-5z" fill="currentColor"/></svg>
+      <span>PLAY LOOP</span>
+    </button>
+    <div class="t-group"><label>ANCHOR</label><span class="mono t-readout" id="anchor-readout">BAR 0 · 0.000 S</span></div>
+    <div class="t-group"><label>DURATION</label><span class="mono t-readout" id="dur-readout">—</span></div>
+    <div class="t-group"><label>LOOP KEY</label><span class="mono t-readout key-readout" id="key-readout">—</span></div>
+    <div class="t-spacer"></div>
+    <button id="btn-new" class="t-btn ghost">NEW FILE</button>
+    <button id="btn-export" class="t-btn accent" disabled>
+      <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <span>EXPORT WAV</span>
+    </button>
+  </footer>
+
+  <dialog id="crate-dialog" aria-labelledby="crate-title">
+    <div class="crate-shell">
+      <header class="crate-head">
+        <div class="crate-title-wrap">
+          <svg class="crate-head-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 23h32l-3 18H11L8 23ZM7 23h34M13 21V8l8-2v14M22 21V5l9 2v14M31 21V10l6 2v9" stroke="currentColor" stroke-width="1.5"/></svg>
+          <div><span class="crate-kicker">SOURCE / DISCOGS</span><h2 id="crate-title">DIG THE CRATE</h2></div>
+        </div>
+        <button class="crate-close" id="btn-close-crate" type="button" aria-label="Cerrar buscador">CLOSE ×</button>
+      </header>
+
+      <form id="dig-form" class="dig-form">
+        <label class="dig-field dig-query"><span>SEARCH / OPTIONAL</span><input id="dig-query" type="search" maxlength="80" placeholder="ARTIST, RELEASE, LABEL…" autocomplete="off"></label>
+        <label class="dig-field"><span>GENRE</span><select id="dig-genre"><option value="">ANY</option><option>Funk</option><option>Soul</option><option>Jazz</option><option>Rock</option><option>Electronic</option><option>Hip Hop</option><option>Reggae</option><option>Latin</option><option>Blues</option><option>Classical</option><option>Folk, World, &amp; Country</option></select></label>
+        <label class="dig-field"><span>STYLE</span><input id="dig-style" type="text" maxlength="50" placeholder="E.G. BOOGIE" autocomplete="off"></label>
+        <label class="dig-field"><span>DECADE</span><select id="dig-decade"><option value="">ANY</option><option value="1950">1950s</option><option value="1960">1960s</option><option value="1970">1970s</option><option value="1980">1980s</option><option value="1990">1990s</option><option value="2000">2000s</option><option value="2010">2010s</option><option value="2020">2020s</option></select></label>
+        <label class="dig-field"><span>COUNTRY</span><input id="dig-country" type="text" maxlength="50" placeholder="E.G. US / JAPAN" autocomplete="off"></label>
+        <button class="dig-submit" id="btn-dig-submit" type="submit"><span>DIG</span><small>16 RANDOM RECORDS</small><b aria-hidden="true">↗</b></button>
+      </form>
+
+      <form class="token-panel" id="token-panel" hidden>
+        <div><span class="token-title">DISCOGS ACCESS KEY</span><p>Required for database search. Sent only to Discogs; stored in this browser.</p></div>
+        <label><span class="sr-only">Token personal de Discogs</span><input id="discogs-token" type="password" placeholder="PERSONAL ACCESS TOKEN" autocomplete="off" spellcheck="false"></label>
+        <button id="btn-save-token" type="submit">SAVE KEY</button>
+        <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer">GET FREE TOKEN ↗</a>
+      </form>
+
+      <div class="crate-statusbar">
+        <span id="dig-status" role="status">SET YOUR FILTERS. LEAVE THEM OPEN FOR A DEEPER DIG.</span>
+        <button id="btn-token" type="button">ACCESS KEY <span id="token-state">NOT SET</span></button>
+      </div>
+
+      <div class="crate-results" id="crate-results">
+        <div class="crate-empty" id="crate-empty">
+          <svg viewBox="0 0 160 100" fill="none" aria-hidden="true"><path d="M18 48h124l-10 44H28L18 48ZM12 48h136M38 45V12l24-5v36M64 45V5l29 6v34M96 45V17l19 4v24" stroke="currentColor" stroke-width="1.2"/><path d="M45 23l11-2M72 17l14 3M103 27l8 2M48 65v11M112 65v11" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg>
+          <p>THE NEXT SAMPLE IS IN THE CRATE.</p>
+          <span>DISCOVER → AUDITION → AUTO IMPORT → SLICE</span>
+        </div>
+      </div>
+
+      <section class="audition-deck" id="audition-deck" hidden aria-label="Escucha del disco seleccionado">
+        <div class="audition-copy"><span>NOW AUDITIONING / YOUTUBE</span><h3 id="audition-title">—</h3><p id="audition-meta">—</p><div><button id="btn-audition-auto" type="button">AUTO IMPORT → CUTTER</button><button id="btn-audition-import" type="button">LOCAL FILE</button><a id="audition-discogs" target="_blank" rel="noopener noreferrer">DISCOGS ↗</a><a id="audition-youtube" target="_blank" rel="noopener noreferrer">YOUTUBE ↗</a></div></div>
+        <div class="audition-player" id="audition-player"></div>
+      </section>
+
+      <footer class="crate-foot"><span>DISCOVERY: DISCOGS</span><span>AUTO TRANSFER: YOUTUBE → CUTTER</span><span>ANALYSIS + CUTTING: LOCAL ENGINE</span></footer>
+    </div>
+  </dialog>
+
+  <div id="error-box" hidden role="alert"></div>
+</div>
+
+<script src="vendor/ort/ort.wasm.min.js"></script>
+<script type="module" src="src/app.js"></script>
+<script type="module" src="src/crate.js"></script>
+</body>
+</html>
